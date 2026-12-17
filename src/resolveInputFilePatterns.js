@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import * as glob from '@actions/glob';
+import glob from 'fast-glob';
 import { normalizePathSeparators, validateFilePath } from './paths.js';
 
 /**
@@ -14,11 +14,14 @@ export async function resolveInputFilePatterns(patterns) {
   for (const pattern of patterns) {
     validateFilePath(pattern);
 
-    const globber = await glob.create(pattern, {
+    const matches = await glob(pattern, {
       followSymbolicLinks: false,
-      matchDirectories: false,
+      onlyFiles: false,
+      dot: true,
+      braceExpansion: false,
+      extglob: false,
+      caseSensitiveMatch: process.platform !== 'win32',
     });
-    const matches = await globber.glob();
 
     if (matches.length === 0) {
       throw new Error(`No file(s) found matching "${pattern}"`);
