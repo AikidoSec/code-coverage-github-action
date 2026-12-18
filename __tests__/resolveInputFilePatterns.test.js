@@ -39,6 +39,13 @@ describe('resolveInputFilePatterns', () => {
     );
   });
 
+  it('excludes directories matched by a glob pattern', async () => {
+    await fs.mkdir('coverage');
+    await fs.writeFile('coverage.info', '');
+
+    expect(await resolveInputFilePatterns(['coverage*'])).toEqual(['coverage.info']);
+  });
+
   it('deduplicates files matched by overlapping patterns', async () => {
     await fs.mkdir('coverage', { recursive: true });
     await fs.writeFile('coverage/lcov.info', '');
@@ -73,7 +80,7 @@ describe('resolveInputFilePatterns', () => {
 
     try {
       await expect(resolveInputFilePatterns(['coverage.info'])).rejects.toThrow(
-        /matched a symlink, which is not allowed/,
+        'No file(s) found matching "coverage.info"',
       );
     } finally {
       await fs.rm(secret, { recursive: true, force: true });

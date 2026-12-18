@@ -16,7 +16,6 @@ export async function resolveInputFilePatterns(patterns) {
 
     const matches = await glob(pattern, {
       followSymbolicLinks: false,
-      onlyFiles: false,
       dot: true,
       braceExpansion: false,
       extglob: false,
